@@ -162,6 +162,7 @@
   }
   .cb.checked{background:var(--green); border-color:var(--green);}
   .cb.checked:after{content:'✓'; color:#0a0f1a; font-size:13px; font-weight:800;}
+  .cb:disabled{cursor:default; opacity:1;}
   .ticket-main{flex:1; min-width:0;}
   .ticket-top{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:3px;}
   .tid{font-family:var(--mono); font-size:11px; color:var(--amber); font-weight:700;}
@@ -458,18 +459,41 @@
   let progress = {}; // { "1": true, ... }
   const hasArtifactStorage = !!(window.storage && window.storage.get && window.storage.set);
 
+  // ---------- Public read-only mode ----------
+  // Plain URL = read-only snapshot, nobody can check/uncheck boxes here.
+  // Add ?edit=1 to the URL (bookmark that version for yourself) to get the normal,
+  // editable, auto-saving tracker back — exactly like before.
+  const EDIT_MODE = new URLSearchParams(window.location.search).get('edit') === '1';
+
+  // Whenever you want the public link to reflect your real progress:
+  // 1. Open the site with ?edit=1 and check off your real tickets as usual.
+  // 2. Click "Export progress", open the downloaded JSON, copy the "progress" object.
+  // 3. Paste it in below, replacing the {} on the next line.
+  // 4. Commit this file to GitHub. (No backend exists to sync this automatically —
+  //    this manual republish step is the trade-off for "no password, no server".)
+  const PUBLISHED_PROGRESS = {
+    // "1": true, "2": true, "3": true,
+  };
+
   async function loadProgress(){
+    if (!EDIT_MODE){
+      progress = Object.assign({}, PUBLISHED_PROGRESS);
+      return;
+    }
     try{
       if (hasArtifactStorage){
         const res = await window.storage.get(STORE_KEY, false);
         if (res && res.value){ progress = JSON.parse(res.value); }
+        else { progress = Object.assign({}, PUBLISHED_PROGRESS); }
       } else {
         const raw = localStorage.getItem(STORE_KEY);
         if (raw){ progress = JSON.parse(raw); }
+        else { progress = Object.assign({}, PUBLISHED_PROGRESS); }
       }
-    }catch(e){ progress = {}; }
+    }catch(e){ progress = Object.assign({}, PUBLISHED_PROGRESS); }
   }
   async function saveProgress(){
+    if (!EDIT_MODE) return; // read-only view never writes anywhere
     try{
       if (hasArtifactStorage){
         await window.storage.set(STORE_KEY, JSON.stringify(progress), false);
@@ -482,6 +506,10 @@
   function setStorageNote(){
     const el = document.getElementById('storageNote');
     if (!el) return;
+    if (!EDIT_MODE){
+      el.textContent = "Read-only view — showing a fixed progress snapshot. Checkboxes can't be changed here.";
+      return;
+    }
     el.textContent = hasArtifactStorage
       ? "Progress auto-saves to this Claude conversation. Use Export to also keep a backup file."
       : "Progress auto-saves to this browser (this exact file, this exact browser). Use Export/Import to move it between devices or browsers.";
@@ -613,13 +641,19 @@
             '<div class="tlinks">' + linksHtml + '</div>' +
           '</div>';
 
-        t.querySelector('.cb').addEventListener('click', async () => {
-          progress[d.day] = !progress[d.day];
-          await saveProgress();
-          render();
-          const el = document.getElementById('ticket-' + d.day);
-          if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
-        });
+        const cbEl = t.querySelector('.cb');
+        if (EDIT_MODE){
+          cbEl.addEventListener('click', async () => {
+            progress[d.day] = !progress[d.day];
+            await saveProgress();
+            render();
+            const el = document.getElementById('ticket-' + d.day);
+            if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+          });
+        } else {
+          cbEl.disabled = true;
+          cbEl.title = 'Read-only view';
+        }
 
         body.appendChild(t);
       });
@@ -639,7 +673,7 @@
         const el = document.getElementById('ticket-' + next.day);
         if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
       }, 50);
-    } else {
+    } else if (EDIT_MODE) {
       progress = {};
       saveProgress().then(render);
     }
@@ -697,6 +731,10 @@
 
   // ---------- Init ----------
   (async function init(){
+    if (!EDIT_MODE){
+      document.getElementById('importBtn').style.display = 'none';
+      document.getElementById('resetBtn').style.display = 'none';
+    }
     setStorageNote();
     await loadProgress();
     render();
