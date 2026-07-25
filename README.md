@@ -1,0 +1,13 @@
+# Cybersecurity Roadmap 🛡️
+
+Self-paced 175-day roadmap toward a SOC / Blue Team Analyst role — tracked
+publicly as I study networking, Linux, TryHackMe, Cisco's Junior Cybersecurity
+Analyst path, LetsDefend SOC training, Fortinet NSE 1–3, and more.
+
+🔗 **[View my live progress tracker](https://haroldmercado.github.io/Cybersecurity_Roadmap/)**
+
+## 🎓 Certifications
+
+| Certificate | Issuer | Date | Links |
+|---|---|---|---|
+| Networking Basics | Cisco Networking Academy | Jul 2026 | [PDF](cisco-networking-basics-certificate.pdf) · [Verify on Credly]([#](https://www.credly.com/badges/d73c4536-8c8f-40a6-b2e1-051cb0740fd0)) |
