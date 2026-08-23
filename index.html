@@ -55,7 +55,20 @@
     font-family:var(--mono); font-weight:800; font-size:clamp(24px,4vw,34px);
     margin:0 0 6px; letter-spacing:-0.01em; color:#f2f5fa;
   }
-  .subtitle{color:var(--muted); font-size:15px; max-width:640px; margin-bottom:22px;}
+  .subtitle{color:var(--muted); font-size:15px; max-width:640px; margin-bottom:14px;}
+
+  .mode-banner{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    font-family:var(--mono); font-size:12px; padding:9px 14px; border-radius:8px; margin-bottom:22px;
+  }
+  .mode-banner.edit{background:var(--green-dim); border:1px solid #4fb47755; color:var(--green);}
+  .mode-banner.view{background:var(--amber-dim); border:1px solid #e8a33d55; color:var(--amber);}
+  .mode-banner a{font-family:var(--mono); font-size:11.5px; text-decoration:underline; cursor:pointer;}
+  .mode-banner.edit a{color:var(--green);}
+  .mode-banner.view a{color:var(--amber);}
+
+  .cb.locked{cursor:not-allowed; opacity:.55;}
+  .cb.locked:hover{border-color:var(--muted2);}
 
   /* ---------- Dashboard ---------- */
   .dash{
@@ -180,6 +193,15 @@
   }
   .ticket.done .status-pill{background:var(--green-dim); color:var(--green); border-color:#4fb47755;}
 
+  button.ghost.mini{
+    padding:3px 8px; font-size:10px; border-radius:5px;
+  }
+  .linkbtn{
+    background:transparent; border:1px solid var(--border); color:var(--muted2);
+    border-radius:5px; font-size:11px; padding:1px 6px; cursor:pointer; margin-left:auto;
+  }
+  .linkbtn:hover{color:var(--text); border-color:var(--muted2);}
+
   footer{
     max-width:920px; margin:34px auto 0; color:var(--muted2); font-size:12px; font-family:var(--mono);
     border-top:1px solid var(--border); padding-top:16px;
@@ -193,9 +215,10 @@
 <body>
 <div class="wrap">
 
-  <div class="topline"><span class="dot"></span> SOC-TRAINEE-QUEUE // PANDRO // PH-REMOTE-TRACK</div>
+  <div class="topline"><span class="dot"></span> SOC-TRAINEE-QUEUE // HAROLD // PH-REMOTE-TRACK</div>
   <h1>Case File: SOC Analyst Track</h1>
-  <div class="subtitle">A 175-ticket queue from zero IT background to SOC-analyst-ready — every resource free, several stops usable from the Philippines. Check off a ticket as you close it out; your queue is saved automatically.</div>
+
+  <div id="modeBanner" class="mode-banner"></div>
 
   <div class="dash">
     <div class="tile"><div class="num" id="statTotal">175</div><div class="lbl">Tickets total</div></div>
@@ -217,6 +240,8 @@
 
   <div class="toolbar">
     <input type="text" id="search" placeholder="Search tickets (e.g. &quot;splunk&quot;, &quot;linux&quot;, &quot;resume&quot;)…">
+    <button class="ghost" id="expandAllBtn">Expand all</button>
+    <button class="ghost" id="collapseAllBtn">Collapse all</button>
     <button class="ghost" id="exportBtn">Export progress</button>
     <button class="ghost" id="importBtn">Import progress</button>
     <input type="file" id="importFile" accept="application/json" style="display:none;">
@@ -482,6 +507,60 @@
 
   const TOTAL_DAYS = days.length;
 
+  // ---------- Edit mode vs view-only ----------
+  // Default link is locked/view-only (safe to share with anyone). ?edit=1 attempts edit mode, but now
+  // also requires a passphrase the first time on a given browser. Important honesty check: this is a
+  // light deterrent, not real security — the passphrase lives in this page's own public source code,
+  // so anyone determined enough (View Source / dev tools) could still get in. Its real job is stopping
+  // a casual visitor from guessing "?edit=1" and poking around, not stopping a motivated attacker.
+  // Change EDIT_PASSPHRASE below to something of your own before you publish this.
+  const EDIT_PASSPHRASE = "harold-soc-2026"; // <-- change this to your own passphrase
+  const UNLOCK_KEY = "soc-roadmap-edit-unlocked";
+  let EDIT_MODE = new URLSearchParams(location.search).get('edit') === '1';
+
+  if (EDIT_MODE){
+    let alreadyUnlocked = false;
+    try { alreadyUnlocked = localStorage.getItem(UNLOCK_KEY) === '1'; } catch(e){}
+    if (!alreadyUnlocked){
+      const entered = prompt("Enter your passphrase to unlock edit mode:");
+      if (entered === EDIT_PASSPHRASE){
+        try { localStorage.setItem(UNLOCK_KEY, '1'); } catch(e){}
+      } else {
+        EDIT_MODE = false;
+        alert("That passphrase didn't match — opening in view-only mode instead.");
+      }
+    }
+  }
+
+  function editUrl(){
+    const u = new URL(location.href);
+    u.searchParams.set('edit','1');
+    return u.toString();
+  }
+  function viewUrl(){
+    const u = new URL(location.href);
+    u.searchParams.delete('edit');
+    return u.toString();
+  }
+
+  function renderModeBanner(){
+    const el = document.getElementById('modeBanner');
+    if (EDIT_MODE){
+      el.className = 'mode-banner edit';
+      el.innerHTML = '✏️ EDIT MODE — checkboxes are live here. <a id="getViewLink">Get the view-only link to share →</a>';
+      document.getElementById('getViewLink').addEventListener('click', () => {
+        prompt('Copy this view-only link (checkboxes are locked, safe to share):', viewUrl());
+      });
+    } else {
+      el.className = 'mode-banner view';
+      el.innerHTML = '🔒 VIEW-ONLY — this link is locked so nothing can be changed by accident. <a id="getEditLink">Switch to edit mode →</a>';
+      document.getElementById('getEditLink').addEventListener('click', () => {
+        location.href = editUrl();
+      });
+    }
+  }
+
+
   // ---------- Storage ----------
   // Works two ways: window.storage (only exists inside the Claude.ai artifact viewer)
   // or localStorage (works when this file is downloaded and opened directly in a browser).
@@ -529,7 +608,8 @@
 
   // ---------- Render ----------
   const phasesEl = document.getElementById('phases');
-  let openPhaseIdx = null;
+  let openPhases = new Set();
+  let hasAutoOpened = false;
 
   function phaseStats(idx){
     const list = days.filter(d => d.phase === idx);
@@ -540,6 +620,23 @@
   function firstOpenDay(){
     const d = days.find(d => !progress[d.day]);
     return d || null;
+  }
+
+  function ticketLink(day){
+    const u = new URL(location.href);
+    if (!EDIT_MODE) u.searchParams.delete('edit');
+    u.hash = 'ticket-' + day;
+    return u.toString();
+  }
+
+  async function copyToClipboard(text){
+    try{
+      await navigator.clipboard.writeText(text);
+      return true;
+    }catch(e){
+      prompt('Copy this link:', text);
+      return false;
+    }
   }
 
   function render(){
@@ -590,9 +687,10 @@
     phasesEl.innerHTML = '';
     const term = (searchTerm || '').toLowerCase().trim();
 
-    if (openPhaseIdx === null){
+    if (!hasAutoOpened){
       const nd = firstOpenDay();
-      openPhaseIdx = nd ? nd.phase : 0;
+      openPhases.add(nd ? nd.phase : 0);
+      hasAutoOpened = true;
     }
 
     PHASES.forEach((name, idx) => {
@@ -602,7 +700,7 @@
 
       const {done, total} = phaseStats(idx);
       const phaseDiv = document.createElement('div');
-      phaseDiv.className = 'phase' + ((idx === openPhaseIdx || term) ? ' open' : '');
+      phaseDiv.className = 'phase' + ((openPhases.has(idx) || term) ? ' open' : '');
 
       const head = document.createElement('div');
       head.className = 'phase-head';
@@ -611,15 +709,31 @@
           '<span class="phase-num">PH-' + String(idx+1).padStart(2,'0') + '</span>' +
           '<span class="phase-title">' + name + '</span>' +
         '</div>' +
-        '<div style="display:flex;align-items:center;gap:14px;">' +
+        '<div style="display:flex;align-items:center;gap:10px;">' +
           '<span class="phase-range">D' + list[0].day + '–D' + list[list.length-1].day + '</span>' +
           '<span class="phase-progress"><b>' + done + '</b>/' + total + '</span>' +
+          (EDIT_MODE ? '<button class="ghost mini" data-act="all" data-idx="' + idx + '" title="Mark every ticket in this phase done">✓ All</button><button class="ghost mini" data-act="clear" data-idx="' + idx + '" title="Reopen every ticket in this phase">✗ Clear</button>' : '') +
           '<span class="chev">▸</span>' +
         '</div>';
-      head.addEventListener('click', () => {
-        openPhaseIdx = (openPhaseIdx === idx) ? -1 : idx;
+      head.addEventListener('click', (e) => {
+        if (e.target.closest('button[data-act]')) return; // bulk-action buttons handle their own click
+        if (openPhases.has(idx)) openPhases.delete(idx); else openPhases.add(idx);
         renderPhases(document.getElementById('search').value);
       });
+
+      if (EDIT_MODE){
+        head.querySelectorAll('button[data-act]').forEach(btn => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const markDone = btn.dataset.act === 'all';
+            const label = markDone ? 'mark all ' + total + ' tickets in "' + name + '" as done' : 'reopen all ' + total + ' tickets in "' + name + '"';
+            if (!confirm('Sure you want to ' + label + '?')) return;
+            list.forEach(d => { progress[d.day] = markDone; });
+            await saveProgress();
+            render();
+          });
+        });
+      }
 
       const body = document.createElement('div');
       body.className = 'phase-body';
@@ -633,23 +747,35 @@
         const linksHtml = d.links.map(l => '<a href="' + l.url + '" target="_blank" rel="noopener">' + l.label + ' ↗</a>').join('');
 
         t.innerHTML =
-          '<div class="cb-wrap"><button class="cb' + (isDone?' checked':'') + '" aria-label="Toggle ticket ' + d.day + '"></button></div>' +
+          '<div class="cb-wrap"><button class="cb' + (isDone?' checked':'') + (EDIT_MODE?'':' locked') + '" aria-label="Toggle ticket ' + d.day + '"' + (EDIT_MODE?'':' title="View-only link — switch to edit mode to check tickets off"') + '></button></div>' +
           '<div class="ticket-main">' +
             '<div class="ticket-top">' +
               '<span class="tid">TCK-' + String(d.day).padStart(3,'0') + '</span>' +
               '<span class="ttitle">' + d.title + '</span>' +
               '<span class="status-pill">' + (isDone ? 'closed' : 'open') + '</span>' +
+              '<button class="linkbtn" data-day="' + d.day + '" title="Copy a link straight to this ticket">🔗</button>' +
             '</div>' +
             '<div class="ttask">' + d.task + '</div>' +
             '<div class="tlinks">' + linksHtml + '</div>' +
           '</div>';
 
-        t.querySelector('.cb').addEventListener('click', async () => {
-          progress[d.day] = !progress[d.day];
-          await saveProgress();
-          render();
-          const el = document.getElementById('ticket-' + d.day);
-          if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+        if (EDIT_MODE){
+          t.querySelector('.cb').addEventListener('click', async () => {
+            progress[d.day] = !progress[d.day];
+            await saveProgress();
+            render();
+            const el = document.getElementById('ticket-' + d.day);
+            if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+          });
+        }
+
+        t.querySelector('.linkbtn').addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await copyToClipboard(ticketLink(d.day));
+          const btn = e.currentTarget;
+          const old = btn.textContent;
+          btn.textContent = '✓';
+          setTimeout(() => { btn.textContent = old; }, 1200);
         });
 
         body.appendChild(t);
@@ -664,13 +790,13 @@
   document.getElementById('nextBtn').addEventListener('click', () => {
     const next = firstOpenDay();
     if (next){
-      openPhaseIdx = next.phase;
+      openPhases = new Set([next.phase]);
       renderPhases();
       setTimeout(() => {
         const el = document.getElementById('ticket-' + next.day);
         if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
       }, 50);
-    } else {
+    } else if (EDIT_MODE){
       progress = {};
       saveProgress().then(render);
     }
@@ -680,11 +806,22 @@
     renderPhases(e.target.value);
   });
 
+  document.getElementById('expandAllBtn').addEventListener('click', () => {
+    openPhases = new Set(PHASES.map((_, i) => i));
+    renderPhases(document.getElementById('search').value);
+  });
+
+  document.getElementById('collapseAllBtn').addEventListener('click', () => {
+    openPhases = new Set();
+    renderPhases(document.getElementById('search').value);
+  });
+
   document.getElementById('resetBtn').addEventListener('click', async () => {
+    if (!EDIT_MODE) return;
     if (confirm('Reset all 175 tickets back to open? This cannot be undone.')){
       progress = {};
       await saveProgress();
-      openPhaseIdx = 0;
+      openPhases = new Set([0]);
       render();
     }
   });
@@ -705,6 +842,7 @@
   });
 
   document.getElementById('importFile').addEventListener('change', (e) => {
+    if (!EDIT_MODE) return;
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -715,7 +853,8 @@
         if (typeof incoming !== 'object') throw new Error('bad format');
         progress = incoming;
         await saveProgress();
-        openPhaseIdx = null;
+        openPhases = new Set();
+        hasAutoOpened = false;
         render();
         alert('Progress imported: ' + days.filter(d => progress[d.day]).length + ' of ' + TOTAL_DAYS + ' tickets closed.');
       }catch(err){
@@ -728,7 +867,14 @@
 
   // ---------- Init ----------
   (async function init(){
+    renderModeBanner();
     setStorageNote();
+    if (!EDIT_MODE){
+      ['resetBtn','importBtn','importFile'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    }
     await loadProgress();
     render();
   })();
