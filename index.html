@@ -162,7 +162,6 @@
   }
   .cb.checked{background:var(--green); border-color:var(--green);}
   .cb.checked:after{content:'✓'; color:#0a0f1a; font-size:13px; font-weight:800;}
-  .cb:disabled{cursor:default; opacity:1;}
   .ticket-main{flex:1; min-width:0;}
   .ticket-top{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:3px;}
   .tid{font-family:var(--mono); font-size:11px; color:var(--amber); font-weight:700;}
@@ -194,7 +193,7 @@
 <body>
 <div class="wrap">
 
-  <div class="topline"><span class="dot"></span> SOC-TRAINEE-QUEUE // UPSKILL // PH-REMOTE-TRACK</div>
+  <div class="topline"><span class="dot"></span> SOC-TRAINEE-QUEUE // PANDRO // PH-REMOTE-TRACK</div>
   <h1>Case File: SOC Analyst Track</h1>
   <div class="subtitle">A 175-ticket queue from zero IT background to SOC-analyst-ready — every resource free, several stops usable from the Philippines. Check off a ticket as you close it out; your queue is saved automatically.</div>
 
@@ -233,8 +232,9 @@
         <li>Cisco Networking Basics, Devices &amp; Config, Addressing — digital badges (Days 1–14)</li>
         <li>Cisco Introduction to Cybersecurity — digital badge (Days 15–22)</li>
         <li>IBM SkillsBuild Cybersecurity — Credly digital credential (Days 23–28)</li>
-        <li>Cisco Cybersecurity Essentials — digital badge (Days 29–40)</li>
-        <li>Cisco Endpoint Security, Network Defense, Cyber Threat Management — digital badges, together forming Cisco's "Junior Cybersecurity Analyst" path (Days 88–111)</li>
+        <li>IBM SkillsBuild's fuller catalog (Security Basics, On the Offense, Security Best Practices, Security Incidents and Disaster Recovery, plus quick tool walkthroughs) — completion certificates (Days 29–40)</li>
+        <li>LetsDefend course completion certificates — SOC Fundamentals, Linux for Blue Team, Building a Malware Analysis Lab, Phishing Email Analysis, and their Splunk course (Days 88–95, 112–122)</li>
+        <li>Splunk's free SIEM/monitoring courses and MITRE ATT&CK familiarity — no formal cert, but this is exactly what SOC job interviews probe (Days 96–105)</li>
         <li>LetsDefend course completion certificates — SOC Fundamentals and more (Days 112–122)</li>
         <li>Fortinet NSE 1, NSE 2, NSE 3 — genuine vendor certifications, not just badges, free self-paced (Days 141–147)</li>
       </ul>
@@ -243,6 +243,10 @@
         <li>Cisco CCST Cybersecurity exam ($125) — turns the free Junior Cybersecurity Analyst badges into an official Cisco certification</li>
         <li>CompTIA Security+ exam (~$400 or ₱22,000+) — the Professor Messer study in Phase 4 prepares you for this even though the exam itself costs money</li>
         <li>Google Cybersecurity Certificate (Coursera, $49/mo, ~$150–$300 total) — you can try applying for Coursera Financial Aid to get it free, approval takes 2–3 weeks and isn't guaranteed</li>
+      </ul>
+      <h4>A note on Cisco NetAcad courses</h4>
+      <ul>
+        <li>Cisco splits its catalog into self-paced (open enrollment) and instructor-led (needs a partner academy to issue you a class code) courses, and it isn't always obvious which is which until you try to enroll. Networking Basics, Introduction to Cybersecurity, and the other early NetAcad courses in this roadmap are self-paced. Cybersecurity Essentials, Endpoint Security, Network Defense, and Cyber Threat Management turned out to be instructor-gated, so they've been swapped for open-enrollment alternatives (IBM SkillsBuild, LetsDefend, Splunk, MITRE ATT&CK, TryHackMe) that cover the same ground without needing anyone's approval.</li>
       </ul>
       <h4>A note on ISC2 CC</h4>
       <ul>
@@ -282,7 +286,7 @@
     "Security+ Core Knowledge",
     "Linux Fundamentals",
     "TryHackMe: Pre Security",
-    "Cisco Junior Cybersecurity Analyst Path",
+    "SOC Analyst Skill-Building (LetsDefend, Splunk, MITRE ATT&CK)",
     "SOC Blue Team Skills (LetsDefend)",
     "Traffic Analysis & Threat Hunting",
     "Vendor Certs & Cloud Survey",
@@ -342,25 +346,46 @@
   // ---- Phase 2: Cybersecurity Foundations (Days 15-28) ----
   block(1, "Cisco Introduction to Cybersecurity", [L("NetAcad — Intro to Cybersecurity","https://www.netacad.com/courses/introduction-to-cybersecurity")], 15, 22,
     "Enroll in Cisco's Introduction to Cybersecurity — about 15 hours total, so this pace spreads it comfortably across 8 days. Covers cyber threats, attacker motives, and how organizations defend themselves. Ends in a real digital badge.");
-  block(1, "IBM SkillsBuild — Cybersecurity", [L("IBM SkillsBuild — Cybersecurity Analyst path","https://skillsbuild.org/adult-learners/explore-learning/cybersecurity-analyst")], 23, 28,
-    "Register on IBM SkillsBuild (open to adult learners worldwide, no partner org needed) and work through the Cybersecurity course. Finish the assessment for a free Credly digital credential from IBM.");
+  const IBM_URL = "https://skillsbuild.org/adult-learners/explore-learning/cybersecurity-analyst";
+  block(1, "IBM SkillsBuild: Getting Started with Cybersecurity", [L("IBM SkillsBuild — course catalog",IBM_URL)], 23, 23,
+    "Register on IBM SkillsBuild (open worldwide, no partner org needed). Open 'Getting Started with Cybersecurity' — tagged 'Earn a credential!', this is your first free IBM credential from this catalog.");
+  block(1, "IBM SkillsBuild: Exploring Cybersecurity", [L("IBM SkillsBuild — course catalog",IBM_URL)], 24, 24,
+    "Open 'Exploring Cybersecurity' in the catalog — a broader look at what cybersecurity covers and how it safeguards systems and data.");
+  block(1, "IBM SkillsBuild: Introduction to Cybersecurity", [L("IBM SkillsBuild — course catalog",IBM_URL)], 25, 25,
+    "Open 'Introduction to Cybersecurity' — deepens the fundamentals from a different angle than the Cisco course you already did in Phase 2. Complementary, not a repeat.");
+  block(1, "IBM SkillsBuild: Cybersecurity — On the Defense", [L("IBM SkillsBuild — course catalog",IBM_URL)], 26, 26,
+    "Open 'Cybersecurity: On the Defense' — the most directly SOC/blue-team-relevant course in this catalog. Time left over? Squeeze in 'Network Scanning with Zenmap' too (under an hour, hands-on).");
+  block(1, "IBM SkillsBuild: Cybersecurity Fundamentals (Part 1)", [L("IBM SkillsBuild — course catalog",IBM_URL)], 27, 27,
+    "Start 'Cybersecurity Fundamentals (New design; earn a credential!)' — the flagship course here (3-10 hours), worth spreading across two days. Ends in your second free IBM credential.");
+  block(1, "IBM SkillsBuild: Cybersecurity Fundamentals (Part 2)", [L("IBM SkillsBuild — course catalog",IBM_URL)], 28, 28,
+    "Finish 'Cybersecurity Fundamentals' and complete the assessment to claim your Credly credential. Everything else in the catalog (the Advanced-tagged courses, the 40+ hour Fluency Pathway, Explore Emerging Tech, On the Offense, etc.) is worth revisiting later — not needed for this phase.");
 
-  // ---- Phase 3: Cybersecurity Essentials (Days 29-40) ----
-  block(2, "Cisco Cybersecurity Essentials", [L("NetAcad — Cybersecurity Essentials","https://www.netacad.com/courses/cybersecurity-essentials")], 29, 40,
-    "This is the deeper follow-up to Intro to Cybersecurity: firewalls, cryptography, cloud security, and access control, with virtual labs. Another free badge at the end.");
+  // ---- Phase 3: Cybersecurity Essentials (Days 29-40) — replaces Cisco's instructor-gated "Cybersecurity Essentials" ----
+  // Cisco now gates that course behind a partner-academy instructor for most learners. Swapped for IBM SkillsBuild's
+  // remaining self-enroll catalog (already confirmed working for you), covering the same essentials-level ground.
+  block(2, "IBM SkillsBuild: Security Basics", [L("IBM SkillsBuild — course catalog",IBM_URL)], 29, 30,
+    "Cisco's Cybersecurity Essentials is instructor-gated for most learners now, so this phase swaps to IBM SkillsBuild's remaining catalog instead — same self-enroll account you already used. Open 'Security Basics': threats to computer security and how systems stay protected.");
+  block(2, "IBM SkillsBuild: Cybersecurity — On the Offense", [L("IBM SkillsBuild — course catalog",IBM_URL)], 31, 31,
+    "Open 'Cybersecurity: On the Offense' — attacker types and tactics. Understanding the offense makes you sharper on defense.");
+  block(2, "IBM SkillsBuild: hands-on tools (Malwarebytes + Zenmap)", [L("IBM SkillsBuild — course catalog",IBM_URL)], 32, 32,
+    "Two short, practical ones: 'Protecting a Device with Malwarebytes' and 'Network Scanning with Zenmap' — both under an hour, both real tools you'll recognize later.");
+  block(2, "IBM SkillsBuild: GenAI incident response + career landscape", [L("IBM SkillsBuild — course catalog",IBM_URL)], 33, 33,
+    "Open 'Responding to Live Cybersecurity Incidents Using Generative AI' (a fun, modern one) and 'Your Future in Cybersecurity: The Job Landscape' for context on where this is all heading.");
+  block(2, "IBM SkillsBuild: Security Best Practices", [L("IBM SkillsBuild — course catalog",IBM_URL)], 34, 37,
+    "Open 'Security Best Practices' (Advanced, 3-10 hrs) — physical and logical security measures organizations use to protect devices and systems. This is the closest match to what Cisco's course would have covered.");
+  block(2, "IBM SkillsBuild: Security Incidents and Disaster Recovery", [L("IBM SkillsBuild — course catalog",IBM_URL)], 38, 40,
+    "Open 'Security Incidents and Disaster Recovery' (Advanced, 3-10 hrs) — identifying incidents with detection tools and SIEM concepts. Very SOC-relevant, good note to end this phase on.");
 
   // ---- Phase 4: Security+ Core Knowledge (Days 41-58) ----
   block(3, "Professor Messer — Security+ (SY0-701)", [L("Prof. Messer SY0-701 playlist","https://www.youtube.com/watch?v=KiEptGbnEBc&list=PLG49S3nxzAnl4QDVqK-hOnoqcSKEIDDuv"), L("Alt: Pete Zerger SY0-701 playlist","https://www.youtube.com/watch?v=1E7pI7PB4KI&list=PL7XJSuT7Dq_UDJgYoQGIW9viwM5hc4C7n")], 41, 58,
     "This is the single most-referenced free Security+ resource online. You won't sit the paid exam yet (or maybe ever, that's your call) but the knowledge underneath it is exactly what SOC job interviews test for.",
     {dayTopics: SECPLUS_TOPICS});
 
-  // ---- Phase 5: Linux Fundamentals (Days 59-72) ----
+  // ---- Phase 5: Linux Fundamentals (Days 59-72) — Cisco's Linux Unhatched folded into LabEx below ----
   block(4, "Linux Journey", [L("Linux Journey","https://linuxjourney.com/")], 59, 63,
     "Work through Linux Journey's browser-based lessons: filesystem, permissions, and the command line. No installs needed.");
-  block(4, "Cisco Linux Unhatched", [L("NetAcad — Linux Unhatched","https://www.netacad.com/courses/linux-unhatched")], 64, 68,
-    "A free NetAcad course purpose-built for security-adjacent Linux basics, with another digital badge on completion.");
-  block(4, "LabEx — Linux Labs", [L("LabEx free Linux labs","https://labex.io/free-labs/linux")], 69, 71,
-    "Practice hands-on in LabEx's free, browser-based Linux labs — real terminals, zero setup, easy on your 8GB RAM.");
+  block(4, "LabEx — Linux Labs", [L("LabEx free Linux labs","https://labex.io/free-labs/linux")], 64, 71,
+    "Cisco's Linux Unhatched has the same instructor-gating issue, so this block just extends LabEx's free, browser-based Linux labs instead — real terminals, zero setup, no account gatekeeping, easy on your 8GB RAM.");
   block(4, "OverTheWire: Bandit (start)", [L("OverTheWire — Bandit wargame","https://overthewire.org/wargames/bandit/")], 72, 72,
     "Start the Bandit wargame — a classic, free Linux/SSH command-line challenge series. Keep coming back to it in spare moments; it has 30+ levels you can chip away at for weeks.");
 
@@ -369,22 +394,27 @@
     "Sign up free and work through the Pre Security learning path in your browser (their AttackBox runs in-tab, so your laptop's specs won't matter here). It rebuilds networking and security fundamentals hands-on, and doubles as portfolio evidence — link your profile on your resume later.",
     {contTask:"Keep going through the Pre Security path rooms, roughly 1-2 rooms per session. If you finish early, browse the free-rooms catalog for more practice."});
 
-  // ---- Phase 7: Cisco Junior Cybersecurity Analyst Path (Days 88-107) ----
-  block(6, "Cisco Endpoint Security", [L("NetAcad — Endpoint Security","https://www.netacad.com/courses/endpoint-security")], 88, 95,
-    "First of Cisco's three 'Junior Cybersecurity Analyst' courses — the ones that build toward genuine SOC work. Covers assessing operating systems and endpoints for vulnerabilities and hardening them.");
-  block(6, "Cisco Network Defense", [L("NetAcad — Network Defense","https://www.netacad.com/courses/network-defense")], 96, 103,
-    "Covers monitoring a network and evaluating security alerts, plus firewalls, cloud security basics, and cryptography — this is core SOC-analyst territory.");
-  block(6, "Cisco Cyber Threat Management (start)", [L("NetAcad — Cyber Threat Management","https://www.netacad.com/courses/cyber-threat-management")], 104, 107,
-    "The third course in the path — includes modules on security operations, the defense analyst role, and an intro to Splunk. You'll finish this at the start of Phase 8.");
+  // ---- Phase 7: SOC Analyst Skill-Building (Days 88-111) — replaces Cisco's gated "Junior Cybersecurity Analyst" path ----
+  // Endpoint Security / Network Defense / Cyber Threat Management all sit behind the same instructor-led wall as
+  // Cybersecurity Essentials. Swapped for LetsDefend, Splunk, MITRE ATT&CK, and TryHackMe — all confirmed open-enroll.
+  block(6, "LetsDefend: Linux for Blue Team", [L("LetsDefend — free training catalog","https://app.letsdefend.io/training")], 88, 91,
+    "Cisco's Endpoint Security course has the same instructor-gating problem, so this swaps to LetsDefend's free catalog instead. Open 'Linux for Blue Team' — endpoint and host-level basics from a defender's seat.");
+  block(6, "LetsDefend: Building a Malware Analysis Lab", [L("LetsDefend — free training catalog","https://app.letsdefend.io/training")], 92, 95,
+    "Open 'Building a Malware Analysis Lab' in the same free catalog — hands-on endpoint threat analysis, no VM required to follow along.");
+  block(6, "Splunk free courses (SIEM & monitoring)", [L("Splunk free courses overview","https://www.splunk.com/en_us/training/free-courses/overview.html")], 96, 103,
+    "Cisco's Network Defense course is also gated, so this becomes dedicated Splunk time instead — genuinely better prep, since Splunk is the SIEM most SOC job posts name directly. Work through the fundamentals: monitoring, alerting, and searching log data.");
+  block(6, "MITRE ATT&CK framework", [L("MITRE ATT&CK","https://attack.mitre.org/")], 104, 105,
+    "Cisco's Cyber Threat Management course is gated too — this replaces it with MITRE ATT&CK, the framework SOC teams actually use to name and map attacker behavior day to day. Browse the Tactics and Techniques matrix; you don't need to memorize it, just get comfortable navigating it.");
 
-  // ---- Phase 8: SOC Blue Team Skills / LetsDefend (Days 108-122) ----
-  block(7, "Cisco Cyber Threat Management (finish)", [L("NetAcad — Cyber Threat Management","https://www.netacad.com/courses/cyber-threat-management")], 108, 111,
-    "Finish the course and claim your third badge — Endpoint Security + Network Defense + Cyber Threat Management together form Cisco's Junior Cybersecurity Analyst Career Path.");
+  // ---- Phase 8: SOC Blue Team Skills / LetsDefend (Days 106-122) ----
+  block(7, "TryHackMe: SOC-focused free rooms", [L("TryHackMe — free-rooms catalog (search the room name)","https://tryhackme.com/free-rooms")], 106, 111,
+    "Search the free-rooms catalog for these specific rooms and work through them in order: 'Intro to Logs', 'Threat Hunting: Introduction', 'Junior Security Analyst Intro', then 'Careers in Cyber'. Spend the last two days browsing the catalog for anything else tagged SOC or threat-hunting.");
   block(7, "LetsDefend — SOC Fundamentals", [L("LetsDefend — SOC Fundamentals lesson","https://app.letsdefend.io/training/lessons/soc-fundamentals")], 112, 114,
     "LetsDefend is a SOC-simulation platform built by and for blue teamers. This free lesson covers SOC types, roles, log management, EDR, and SOAR — the vocabulary you'll hear in every SOC interview.");
-  block(7, "LetsDefend — free courses", [L("LetsDefend — free training catalog","https://app.letsdefend.io/training")], 115, 122,
-    "Work through LetsDefend's other free courses in the training catalog: Linux for Blue Team, Phishing Email Analysis, Building a Malware Analysis Lab, and their Splunk course. Open the catalog and pick the next free one each session.",
-    {contTask:"Continue through LetsDefend's free catalog: Linux for Blue Team → Phishing Email Analysis → Building a Malware Analysis Lab → Splunk course."});
+  block(7, "LetsDefend — remaining free courses", [L("LetsDefend — free training catalog","https://app.letsdefend.io/training")], 115, 122,
+    "Work through what's left in LetsDefend's free catalog: Phishing Email Analysis and their Splunk course, plus revisit SOC Fundamentals hands-on if you want more reps. Open the catalog and pick the next free one each session.",
+    {contTask:"Continue through LetsDefend's remaining free catalog: Phishing Email Analysis, then their Splunk course, then anything new added to the free list."});
+
 
   // ---- Phase 9: Traffic Analysis & Threat Hunting (Days 123-140) ----
   block(8, "Splunk — free courses", [L("Splunk free courses overview","https://www.splunk.com/en_us/training/free-courses/overview.html")], 123, 127,
@@ -459,64 +489,18 @@
   let progress = {}; // { "1": true, ... }
   const hasArtifactStorage = !!(window.storage && window.storage.get && window.storage.set);
 
-  // ---------- Public read-only mode ----------
-  // Plain URL = read-only snapshot, nobody can check/uncheck boxes here.
-  // Add ?edit=1 to the URL (bookmark that version for yourself) to get the normal,
-  // editable, auto-saving tracker back — exactly like before.
-  const EDIT_MODE = new URLSearchParams(window.location.search).get('edit') === '1';
-
-  // Whenever you want the public link to reflect your real progress:
-  // 1. Open the site with ?edit=1 and check off your real tickets as usual.
-  // 2. Click "Export progress", open the downloaded JSON, copy the "progress" object.
-  // 3. Paste it in below, replacing the {} on the next line.
-  // 4. Commit this file to GitHub. (No backend exists to sync this automatically —
-  //    this manual republish step is the trade-off for "no password, no server".)
-  const PUBLISHED_PROGRESS = {
-    "1": true,
-    "2": true,
-    "3": true,
-    "4": true,
-    "5": true,
-    "6": true,
-    "7": true,
-    "8": true,
-    "9": true,
-    "10": true,
-    "11": true,
-    "12": true,
-    "13": true,
-    "14": true,
-    "15": true,
-    "16": true,
-    "17": true,
-    "18": true,
-    "19": true,
-    "20": true,
-    "21": true,
-    "22": true,
-    "23": false
-    // "1": true, "2": true, "3": true,
-  };
-
   async function loadProgress(){
-    if (!EDIT_MODE){
-      progress = Object.assign({}, PUBLISHED_PROGRESS);
-      return;
-    }
     try{
       if (hasArtifactStorage){
         const res = await window.storage.get(STORE_KEY, false);
         if (res && res.value){ progress = JSON.parse(res.value); }
-        else { progress = Object.assign({}, PUBLISHED_PROGRESS); }
       } else {
         const raw = localStorage.getItem(STORE_KEY);
         if (raw){ progress = JSON.parse(raw); }
-        else { progress = Object.assign({}, PUBLISHED_PROGRESS); }
       }
-    }catch(e){ progress = Object.assign({}, PUBLISHED_PROGRESS); }
+    }catch(e){ progress = {}; }
   }
   async function saveProgress(){
-    if (!EDIT_MODE) return; // read-only view never writes anywhere
     try{
       if (hasArtifactStorage){
         await window.storage.set(STORE_KEY, JSON.stringify(progress), false);
@@ -529,10 +513,6 @@
   function setStorageNote(){
     const el = document.getElementById('storageNote');
     if (!el) return;
-    if (!EDIT_MODE){
-      el.textContent = "Read-only view — showing a fixed progress snapshot. Checkboxes can't be changed here.";
-      return;
-    }
     el.textContent = hasArtifactStorage
       ? "Progress auto-saves to this Claude conversation. Use Export to also keep a backup file."
       : "Progress auto-saves to this browser (this exact file, this exact browser). Use Export/Import to move it between devices or browsers.";
@@ -664,19 +644,13 @@
             '<div class="tlinks">' + linksHtml + '</div>' +
           '</div>';
 
-        const cbEl = t.querySelector('.cb');
-        if (EDIT_MODE){
-          cbEl.addEventListener('click', async () => {
-            progress[d.day] = !progress[d.day];
-            await saveProgress();
-            render();
-            const el = document.getElementById('ticket-' + d.day);
-            if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
-          });
-        } else {
-          cbEl.disabled = true;
-          cbEl.title = 'Read-only view';
-        }
+        t.querySelector('.cb').addEventListener('click', async () => {
+          progress[d.day] = !progress[d.day];
+          await saveProgress();
+          render();
+          const el = document.getElementById('ticket-' + d.day);
+          if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+        });
 
         body.appendChild(t);
       });
@@ -696,7 +670,7 @@
         const el = document.getElementById('ticket-' + next.day);
         if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
       }, 50);
-    } else if (EDIT_MODE) {
+    } else {
       progress = {};
       saveProgress().then(render);
     }
@@ -754,10 +728,6 @@
 
   // ---------- Init ----------
   (async function init(){
-    if (!EDIT_MODE){
-      document.getElementById('importBtn').style.display = 'none';
-      document.getElementById('resetBtn').style.display = 'none';
-    }
     setStorageNote();
     await loadProgress();
     render();
