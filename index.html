@@ -514,7 +514,7 @@
   // so anyone determined enough (View Source / dev tools) could still get in. Its real job is stopping
   // a casual visitor from guessing "?edit=1" and poking around, not stopping a motivated attacker.
   // Change EDIT_PASSPHRASE below to something of your own before you publish this.
-  const EDIT_PASSPHRASE = "editsoc"; // <-- change this to your own passphrase
+  const EDIT_PASSPHRASE = "harold-soc-2026"; // <-- change this to your own passphrase
   const UNLOCK_KEY = "soc-roadmap-edit-unlocked";
   let EDIT_MODE = new URLSearchParams(location.search).get('edit') === '1';
 
@@ -562,13 +562,55 @@
 
 
   // ---------- Storage ----------
-  // Works two ways: window.storage (only exists inside the Claude.ai artifact viewer)
-  // or localStorage (works when this file is downloaded and opened directly in a browser).
+  // Three layers, in priority order:
+  // 1. FIREBASE_DB_URL (cloud) — if set, this is the real shared source of truth: your edit-mode
+  //    checks push here, and every viewer (any device, any person, no login) reads from here too.
+  //    This is what actually makes progress sync across devices/people, not just your own browser.
+  // 2. window.storage — only exists inside the Claude.ai artifact viewer.
+  // 3. localStorage — this-browser-only fallback, and an offline cache even when cloud sync is on.
   const STORE_KEY = "soc-roadmap-progress-v1";
   let progress = {}; // { "1": true, ... }
   const hasArtifactStorage = !!(window.storage && window.storage.get && window.storage.set);
 
+  // Fill this in once you've created your free Firebase Realtime Database (see the setup guide).
+  // Leave it blank ("") to keep using this-browser-only storage like before.
+  const FIREBASE_DB_URL = ""; // e.g. "https://harold-cyber-roadmap-default-rtdb.asia-southeast1.firebasedatabase.app"
+  const CLOUD_SYNC_ENABLED = !!FIREBASE_DB_URL;
+  const CLOUD_PATH = FIREBASE_DB_URL.replace(/\/$/, '') + '/progress.json';
+  const CLOUD_POLL_MS = 15000; // how often view-only (and other) tabs check for updates
+
+  async function cloudGet(){
+    if (!CLOUD_SYNC_ENABLED) return null;
+    try{
+      const res = await fetch(CLOUD_PATH);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data && typeof data === 'object' ? data : {};
+    }catch(e){ return null; }
+  }
+
+  async function cloudSet(data){
+    if (!CLOUD_SYNC_ENABLED) return false;
+    try{
+      const res = await fetch(CLOUD_PATH, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+      return res.ok;
+    }catch(e){ return false; }
+  }
+
   async function loadProgress(){
+    if (CLOUD_SYNC_ENABLED){
+      const cloud = await cloudGet();
+      if (cloud !== null){
+        progress = cloud;
+        try{ localStorage.setItem(STORE_KEY, JSON.stringify(progress)); }catch(e){}
+        return;
+      }
+      // cloud unreachable (offline, misconfigured) — fall through to local cache below
+    }
     try{
       if (hasArtifactStorage){
         const res = await window.storage.get(STORE_KEY, false);
@@ -586,15 +628,36 @@
       } else {
         localStorage.setItem(STORE_KEY, JSON.stringify(progress));
       }
-    }catch(e){ console.error("Could not save progress", e); }
+    }catch(e){ console.error("Could not save progress locally", e); }
+
+    if (CLOUD_SYNC_ENABLED && EDIT_MODE){
+      await cloudSet(progress);
+    }
+  }
+
+  function startCloudPolling(){
+    if (!CLOUD_SYNC_ENABLED) return;
+    setInterval(async () => {
+      const cloud = await cloudGet();
+      if (cloud !== null && JSON.stringify(cloud) !== JSON.stringify(progress)){
+        progress = cloud;
+        render();
+      }
+    }, CLOUD_POLL_MS);
   }
 
   function setStorageNote(){
     const el = document.getElementById('storageNote');
     if (!el) return;
-    el.textContent = hasArtifactStorage
-      ? "Progress auto-saves to this Claude conversation. Use Export to also keep a backup file."
-      : "Progress auto-saves to this browser (this exact file, this exact browser). Use Export/Import to move it between devices or browsers.";
+    if (CLOUD_SYNC_ENABLED){
+      el.textContent = EDIT_MODE
+        ? "Cloud sync is on — your checks here update the view-only link for everyone within about 15 seconds."
+        : "Cloud sync is on — this page checks for updates automatically about every 15 seconds.";
+    } else {
+      el.textContent = hasArtifactStorage
+        ? "Progress auto-saves to this Claude conversation. Use Export to also keep a backup file."
+        : "Progress auto-saves to this browser only (this exact file, this exact browser). Set FIREBASE_DB_URL near the top of the script to sync live across devices and viewers, or use Export/Import to move it manually.";
+    }
   }
 
   function downloadJSON(filename, obj){
@@ -605,6 +668,7 @@
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(url);
   }
+
 
   // ---------- Render ----------
   const phasesEl = document.getElementById('phases');
@@ -877,6 +941,7 @@
     }
     await loadProgress();
     render();
+    startCloudPolling();
   })();
 
 })();
