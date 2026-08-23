@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Case File: SOC Analyst Track</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+CjxyZWN0IHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgcng9IjciIGZpbGw9IiMwYTBmMWEiLz4KPHBhdGggZD0iTTE2IDUgTDI1IDguNSBWMTUuNSBDMjUgMjEuNSAyMSAyNiAxNiAyNy41IEMxMSAyNiA3IDIxLjUgNyAxNS41IFY4LjUgWiIgZmlsbD0iIzEyMWIyZSIgc3Ryb2tlPSIjNGZiNDc3IiBzdHJva2Utd2lkdGg9IjEuNiIvPgo8cGF0aCBkPSJNMTEuNSAxNiBMMTQuNSAxOS41IEwyMSAxMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZThhMzNkIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPg==">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,11 +26,41 @@
     --blue: #5b8def;
     --blue-dim: #5b8def22;
     --red: #d9534f;
+    --text-strong: #f2f5fa;
     --mono: 'JetBrains Mono', ui-monospace, monospace;
     --sans: 'Source Sans 3', system-ui, sans-serif;
   }
+  :root[data-theme="light"]{
+    --bg: #f3f5f9;
+    --bg2: #ffffff;
+    --panel: #ffffff;
+    --panel2: #ffffffcc;
+    --border: #dbe1ea;
+    --border-soft: #e7ebf2;
+    --text: #1a2333;
+    --muted: #5b6b85;
+    --muted2: #8896ac;
+    --amber: #a86412;
+    --amber-dim: #a8641218;
+    --green: #21875a;
+    --green-dim: #21875a18;
+    --blue: #2f5fc4;
+    --blue-dim: #2f5fc418;
+    --red: #c23a36;
+    --text-strong: #10182a;
+  }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
+  body, .panel, .tile, .phase, .ticket, .queuebar, details.resources, .mode-banner{
+    transition: background-color .25s ease, border-color .25s ease, color .25s ease;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+  @keyframes pulseDot{0%,100%{opacity:1;}50%{opacity:.4;}}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(5px);}to{opacity:1; transform:translateY(0);}}
+  @keyframes fadeSlideIn{from{opacity:0; transform:translateY(-3px);}to{opacity:1; transform:translateY(0);}}
+  @keyframes popIn{0%{transform:scale(.7);}60%{transform:scale(1.15);}100%{transform:scale(1);}}
   body{
     background:
       radial-gradient(1200px 600px at 85% -10%, #14213a80, transparent),
@@ -41,19 +72,32 @@
     min-height:100vh;
     padding: 28px 20px 80px;
   }
+  :root[data-theme="light"] body{
+    background:
+      radial-gradient(1200px 600px at 85% -10%, #e4ecf9, transparent),
+      radial-gradient(900px 500px at -10% 20%, #eef2fa, transparent),
+      var(--bg);
+  }
   a{color:var(--blue);}
   .wrap{max-width:920px;margin:0 auto;}
 
   /* ---------- Header ---------- */
+  .topline-row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;}
   .topline{
     display:flex; align-items:center; gap:10px;
     font-family:var(--mono); font-size:12px; color:var(--muted2);
-    letter-spacing:.08em; text-transform:uppercase; margin-bottom:14px;
+    letter-spacing:.08em; text-transform:uppercase;
   }
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green); animation:pulseDot 2.4s ease-in-out infinite;}
+  .theme-toggle{
+    flex-shrink:0; width:30px; height:30px; border-radius:8px; border:1px solid var(--border);
+    background:var(--panel); cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .theme-toggle:hover{border-color:var(--muted2); transform:translateY(-1px);}
   h1{
     font-family:var(--mono); font-weight:800; font-size:clamp(24px,4vw,34px);
-    margin:0 0 6px; letter-spacing:-0.01em; color:#f2f5fa;
+    margin:0 0 6px; letter-spacing:-0.01em; color:var(--text-strong);
   }
   .subtitle{color:var(--muted); font-size:15px; max-width:640px; margin-bottom:14px;}
 
@@ -79,7 +123,7 @@
     background:var(--panel); border:1px solid var(--border); border-radius:10px;
     padding:14px 16px;
   }
-  .tile .num{font-family:var(--mono); font-size:26px; font-weight:700; color:#f2f5fa;}
+  .tile .num{font-family:var(--mono); font-size:26px; font-weight:700; color:var(--text-strong);}
   .tile .lbl{font-family:var(--mono); font-size:10.5px; color:var(--muted2); text-transform:uppercase; letter-spacing:.08em; margin-top:2px;}
   .tile.open .num{color:var(--amber);}
   .tile.closed .num{color:var(--green);}
@@ -99,7 +143,7 @@
     border-radius:10px; padding:14px 16px; margin-bottom:26px;
   }
   .nextup .ticket-id{font-family:var(--mono); color:var(--amber); font-size:12px; font-weight:700;}
-  .nextup .ticket-title{font-weight:600; color:#f2f5fa; margin-top:2px;}
+  .nextup .ticket-title{font-weight:600; color:var(--text-strong); margin-top:2px;}
   .nextup button{
     background:var(--amber); color:#20140a; border:none; border-radius:7px; padding:9px 14px;
     font-family:var(--mono); font-weight:700; font-size:12px; cursor:pointer; white-space:nowrap;
@@ -128,7 +172,7 @@
   }
   details.resources summary{
     cursor:pointer; padding:14px 16px; font-family:var(--mono); font-weight:700; font-size:13px;
-    color:#f2f5fa; list-style:none; display:flex; align-items:center; justify-content:space-between;
+    color:var(--text-strong); list-style:none; display:flex; align-items:center; justify-content:space-between;
   }
   details.resources summary::-webkit-details-marker{display:none;}
   details.resources summary:after{content:'+'; color:var(--muted); font-size:18px;}
@@ -150,36 +194,39 @@
   }
   .phase-head-left{display:flex; align-items:center; gap:12px; min-width:0;}
   .phase-num{font-family:var(--mono); font-size:11px; color:var(--muted2); border:1px solid var(--border); border-radius:6px; padding:3px 7px; flex-shrink:0;}
-  .phase-title{font-weight:700; color:#f2f5fa; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .phase-title{font-weight:700; color:var(--text-strong); font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .phase-range{font-family:var(--mono); font-size:11px; color:var(--muted2); flex-shrink:0;}
   .phase-progress{font-family:var(--mono); font-size:12px; color:var(--muted); flex-shrink:0;}
   .phase-progress b{color:var(--green);}
   .chev{color:var(--muted2); transition:transform .2s ease; flex-shrink:0;}
   .phase.open .chev{transform:rotate(90deg);}
   .phase-body{display:none; padding:10px 12px 14px;}
-  .phase.open .phase-body{display:block;}
+  .phase.open .phase-body{display:block; animation:fadeSlideIn .22s ease both;}
 
   /* ---------- Ticket ---------- */
   .ticket{
     display:flex; gap:12px; padding:12px 12px; border-radius:9px; margin-bottom:8px;
     background:var(--bg2); border:1px solid var(--border-soft); border-left:3px solid var(--amber);
-    transition:border-color .15s ease, background .15s ease;
+    transition:border-color .15s ease, background .15s ease, transform .15s ease, box-shadow .15s ease;
+    animation:fadeUp .2s ease both;
   }
   .ticket.done{border-left-color:var(--green); opacity:.72;}
   .ticket.hide{display:none;}
-  .ticket:hover{border-color:var(--muted2);}
+  .ticket:hover{border-color:var(--muted2); transform:translateY(-1px); box-shadow:0 4px 14px #00000022;}
   .cb-wrap{flex-shrink:0; padding-top:2px;}
   .cb{
     width:20px; height:20px; border-radius:5px; border:1.5px solid var(--muted2); background:transparent;
     cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0;
+    transition:border-color .15s ease, transform .1s ease;
   }
-  .cb.checked{background:var(--green); border-color:var(--green);}
+  .cb:not(.locked):hover{border-color:var(--green); transform:scale(1.08);}
+  .cb.checked{background:var(--green); border-color:var(--green); animation:popIn .25s ease;}
   .cb.checked:after{content:'✓'; color:#0a0f1a; font-size:13px; font-weight:800;}
   .ticket-main{flex:1; min-width:0;}
   .ticket-top{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; margin-bottom:3px;}
   .tid{font-family:var(--mono); font-size:11px; color:var(--amber); font-weight:700;}
   .ticket.done .tid{color:var(--green);}
-  .ttitle{font-weight:600; color:#eef1f7; font-size:14.5px;}
+  .ttitle{font-weight:600; color:var(--text-strong); font-size:14.5px;}
   .ttask{color:var(--muted); font-size:13.5px; margin-bottom:8px;}
   .tlinks{display:flex; gap:8px; flex-wrap:wrap;}
   .tlinks a{
@@ -215,7 +262,10 @@
 <body>
 <div class="wrap">
 
-  <div class="topline"><span class="dot"></span> SOC-TRAINEE-QUEUE // HAROLD // PH-REMOTE-TRACK</div>
+  <div class="topline-row">
+    <div class="topline"><span class="dot"></span> SOC-TRAINEE-QUEUE // HAROLD // PH-REMOTE-TRACK</div>
+    <button id="themeToggle" class="theme-toggle" title="Switch between dark and light mode" aria-label="Toggle theme">🌙</button>
+  </div>
   <h1>Case File: SOC Analyst Track</h1>
 
   <div id="modeBanner" class="mode-banner"></div>
@@ -514,7 +564,7 @@
   // so anyone determined enough (View Source / dev tools) could still get in. Its real job is stopping
   // a casual visitor from guessing "?edit=1" and poking around, not stopping a motivated attacker.
   // Change EDIT_PASSPHRASE below to something of your own before you publish this.
-  const EDIT_PASSPHRASE = "harold-soc-2026"; // <-- change this to your own passphrase
+  const EDIT_PASSPHRASE = "edit2026"; // <-- change this to your own passphrase
   const UNLOCK_KEY = "soc-roadmap-edit-unlocked";
   let EDIT_MODE = new URLSearchParams(location.search).get('edit') === '1';
 
@@ -574,7 +624,7 @@
 
   // Fill this in once you've created your free Firebase Realtime Database (see the setup guide).
   // Leave it blank ("") to keep using this-browser-only storage like before.
-  const FIREBASE_DB_URL = "https://cyberroadmap175-default-rtdb.asia-southeast1.firebasedatabase.app/"; // e.g. "https://harold-cyber-roadmap-default-rtdb.asia-southeast1.firebasedatabase.app"
+  const FIREBASE_DB_URL = "https://cyberroadmap175-default-rtdb.asia-southeast1.firebasedatabase.app"; // e.g. "https://harold-cyber-roadmap-default-rtdb.asia-southeast1.firebasedatabase.app"
   const CLOUD_SYNC_ENABLED = !!FIREBASE_DB_URL;
   const CLOUD_PATH = FIREBASE_DB_URL.replace(/\/$/, '') + '/progress.json';
   const CLOUD_POLL_MS = 15000; // how often view-only (and other) tabs check for updates
@@ -703,14 +753,32 @@
     }
   }
 
+  const _statCache = {};
+  function animateNumber(el, id, to, suffix){
+    suffix = suffix || '';
+    const from = _statCache[id] !== undefined ? _statCache[id] : to;
+    _statCache[id] = to;
+    if (from === to){ el.textContent = to + suffix; return; }
+    const duration = 350;
+    const start = performance.now();
+    function tick(now){
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3); // ease-out cubic
+      const val = Math.round(from + (to - from) * eased);
+      el.textContent = val + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
   function render(){
     // dashboard
     const closed = days.filter(d => progress[d.day]).length;
     const open = TOTAL_DAYS - closed;
-    document.getElementById('statTotal').textContent = TOTAL_DAYS;
-    document.getElementById('statOpen').textContent = open;
-    document.getElementById('statClosed').textContent = closed;
-    document.getElementById('statPct').textContent = Math.round((closed/TOTAL_DAYS)*100) + '%';
+    animateNumber(document.getElementById('statTotal'), 'total', TOTAL_DAYS);
+    animateNumber(document.getElementById('statOpen'), 'open', open);
+    animateNumber(document.getElementById('statClosed'), 'closed', closed);
+    animateNumber(document.getElementById('statPct'), 'pct', Math.round((closed/TOTAL_DAYS)*100), '%');
 
     // queue bar segmented by phase
     const qb = document.getElementById('queuebar');
@@ -929,8 +997,35 @@
     reader.readAsText(file);
   });
 
+  // ---------- Theme (dark/light) ----------
+  const THEME_KEY = "soc-roadmap-theme";
+  function applyTheme(theme){
+    if (theme === 'light'){
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.getElementById('themeToggle').textContent = '☀️';
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      document.getElementById('themeToggle').textContent = '🌙';
+    }
+  }
+  function initTheme(){
+    let saved = null;
+    try{ saved = localStorage.getItem(THEME_KEY); }catch(e){}
+    if (!saved){
+      saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+    }
+    applyTheme(saved);
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const next = current === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+      try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+    });
+  }
+
   // ---------- Init ----------
   (async function init(){
+    initTheme();
     renderModeBanner();
     setStorageNote();
     if (!EDIT_MODE){
